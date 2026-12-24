@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-VERSION=${VERSION:-2026.12.24.5}
+VERSION=${VERSION:-2026.12.24.6-beta}
 PYTHON=${PYTHON:-python3}
 STAGE="$ROOT/.build/liquidctl"
 DIST="$ROOT/dist"

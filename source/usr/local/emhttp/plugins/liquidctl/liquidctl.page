@@ -1,5 +1,5 @@
 Menu="Utilities"
-Title="Liquidctl Companion"
+Title="liquidctl Companion"
 Icon="liquidctl.png"
 ---
 <?php
@@ -11,10 +11,10 @@ $commands = is_file($commandsFile) ? file_get_contents($commandsFile) : '';
 $control = '/usr/local/emhttp/plugins/liquidctl/scripts/liquidctlctl';
 $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
 ?>
-<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.5">
+<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.6-beta">
 <div id="lcConfig">
   <div class="lc-summary">
-    <div><h3>Liquidctl Companion</h3><small id="liquidctlVersion"><?=htmlspecialchars($version, ENT_QUOTES)?></small></div>
+    <div><h3>liquidctl Companion</h3><small id="liquidctlVersion"><?=htmlspecialchars($version, ENT_QUOTES)?></small></div>
     <button type="button" id="lcRefresh">Refresh devices &amp; status</button>
   </div>
   <div id="lcDevices" class="lc-devices" aria-live="polite">
@@ -112,15 +112,15 @@ $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
   <p>Uses <a href="https://github.com/davidboulay/OpenKraken" target="_blank" rel="noopener noreferrer">OpenKraken by David Boulay</a> (MIT). Fan RGB is supported for the detected Kraken Plus. Other desktop-only features are not included.</p>
 </section>
 <section class="lc-card" id="lcAbout" style="margin-top:2rem">
-  <h3>About Liquidctl Companion</h3>
+  <h3>About liquidctl Companion</h3>
   <p>Developed and maintained by <a href="https://clockworkstudios.net/" target="_blank" rel="noopener noreferrer">Clockwork Studios</a>. Version <?=htmlspecialchars(trim((string)file_get_contents("/usr/local/emhttp/plugins/liquidctl/VERSION")), ENT_QUOTES)?>.</p>
   <p>Built on <a href="https://github.com/liquidctl/liquidctl" target="_blank" rel="noopener noreferrer">liquidctl</a>, an open-source hardware control utility by the liquidctl contributors. The companion provides native Unraid configuration, cooling profiles, monitoring and startup automation.</p>
   <p>The optional headless integration incorporates <a href="https://github.com/davidboulay/OpenKraken" target="_blank" rel="noopener noreferrer">OpenKraken 0.6.1 by David Boulay</a> (MIT) for Kraken radiator RGB and LCD sensor displays. Fixed RGB and previews work independently of LCD streaming; live LCD requires a supported driver and is currently disabled for Kraken Plus pending the upstream fix.</p>
   <p><a href="https://github.com/Clockwork-Studios/unraid-liquidctl" target="_blank" rel="noopener noreferrer">Source code and documentation</a> · <a href="https://github.com/Clockwork-Studios/unraid-liquidctl/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>. Not an official upstream liquidctl or OpenKraken distribution.</p>
 </section>
 </div>
-<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.5"></script>
+<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.6-beta"></script>
 <script>LiquidctlUI.mount(document.getElementById('lcConfig'));</script>
 
-<script src="/plugins/liquidctl/include/openkraken-ui.js?v=2026.12.24.5"></script>
+<script src="/plugins/liquidctl/include/openkraken-ui.js?v=2026.12.24.6-beta"></script>
 <script>OpenKrakenUI.mount(document.getElementById('okConfig'));</script>
