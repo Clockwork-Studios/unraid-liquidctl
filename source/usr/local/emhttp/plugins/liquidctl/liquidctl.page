@@ -11,69 +11,51 @@ $commands = is_file($commandsFile) ? file_get_contents($commandsFile) : '';
 $control = '/usr/local/emhttp/plugins/liquidctl/scripts/liquidctlctl';
 $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
 ?>
-
-<h3>Installed version</h3>
-<pre id="liquidctlVersion"><?=htmlspecialchars($version)?></pre>
-
-<form id="liquidctlSettings" name="liquidctl_settings" onsubmit="return false">
-
-<table class="settings">
-  <tr>
-    <td>Apply commands when Unraid starts:</td>
-    <td>
-      <select name="ENABLED">
+<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.1">
+<div id="lcConfig">
+  <div class="lc-summary">
+    <div><h3>Liquid cooling control</h3><small id="liquidctlVersion"><?=htmlspecialchars($version, ENT_QUOTES)?></small></div>
+    <button type="button" id="lcRefresh">Refresh devices &amp; status</button>
+  </div>
+  <div id="lcDevices" class="lc-devices" aria-live="polite">
+    <p>Refresh to discover connected devices and read their current temperatures and speeds.</p>
+  </div>
+  <form id="liquidctlSettings" name="liquidctl_settings" onsubmit="return false">
+    <h3>Startup configuration</h3>
+    <table class="settings">
+      <tr><td>Apply commands when Unraid starts:</td><td><select name="ENABLED">
         <?=mk_option($enabled, 'yes', 'Yes')?>
         <?=mk_option($enabled, 'no', 'No')?>
+      </select></td></tr>
+      <tr><td>Global device arguments:</td><td><input type="text" name="EXTRA_ARGS" value="<?=htmlspecialchars($extraArgs, ENT_QUOTES)?>" placeholder="Optional (e.g. --match Kraken)"></td></tr>
+    </table>
+    <p>Configure the commands below in execution order. Changes are saved to startup configuration only. They do not affect the cooler until you run the saved commands or restart with startup enabled.</p>
+    <div id="lcCards" class="lc-cards"></div>
+    <div class="lc-add">
+      <label for="lcAddKind">Add command:</label>
+      <select id="lcAddKind">
+        <option value="fan">Fan speed</option>
+        <option value="pump">Pump speed</option>
+        <option value="initialize">Initialize all devices</option>
+        <option value="orientation">LCD orientation</option>
+        <option value="brightness">LCD brightness</option>
       </select>
-    </td>
-  </tr>
-  <tr>
-    <td>Global arguments:</td>
-    <td><input type="text" name="EXTRA_ARGS" value="<?=htmlspecialchars($extraArgs, ENT_QUOTES)?>" placeholder="Optional"></td>
-  </tr>
-  <tr>
-    <td>Startup commands:</td>
-    <td>
-      <textarea id="startupCommands" name="STARTUP_COMMANDS" rows="10" style="width:100%" spellcheck="false"><?=htmlspecialchars($commands, ENT_QUOTES)?></textarea>
-      <blockquote style="white-space:normal; overflow-wrap:anywhere;">
-        One command per line, without the leading <code>liquidctl</code>. Empty lines and lines beginning with # are ignored.<br>
-        See the <a href="https://github.com/liquidctl/liquidctl#readme" target="_blank" rel="noopener noreferrer">official liquidctl documentation</a>
-        for commands and device-specific options.
-      </blockquote>
-    </td>
-  </tr>
-</table>
-
-<div style="text-align:right">
-  <input type="button" value="Apply" onclick="saveLiquidctl()">
-  <input type="button" value="Run startup commands" onclick="runLiquidctl('apply')">
-  <input type="button" value="Refresh devices" onclick="runLiquidctl('list')">
-  <input type="button" value="Done" onclick="done()">
+      <button type="button" id="lcAdd">Add</button>
+    </div>
+    <p class="lc-hint">Only use channels and screen settings supported by your hardware. Curves use liquid temperature in °C. For unsupported or device-specific commands, use the advanced editor.</p>
+    <details id="lcAdvanced">
+      <summary>Advanced command editor</summary>
+      <textarea id="startupCommands" name="STARTUP_COMMANDS" rows="10" spellcheck="false"><?=htmlspecialchars($commands, ENT_QUOTES)?></textarea>
+      <p class="lc-hint">One liquidctl command per line, without the leading executable. Comments and unrecognized commands are preserved. See the <a href="https://github.com/liquidctl/liquidctl#readme" target="_blank" rel="noopener noreferrer">liquidctl documentation</a>.</p>
+    </details>
+    <div class="lc-actions">
+      <span id="lcDirty" role="status"></span>
+      <input type="button" id="lcSave" value="Apply (save)">
+      <input type="button" id="lcRun" value="Run saved commands">
+      <input type="button" value="Done" onclick="done()">
+    </div>
+  </form>
+  <div id="liquidctlOutput" class="lc-output" role="status" aria-live="polite"></div>
 </div>
-</form>
-
-<h3>Detected devices</h3>
-<pre id="liquidctlOutput" style="white-space:pre-wrap">Click Refresh devices to scan for liquidctl devices.</pre>
-
-<script>
-function saveLiquidctl() {
-  const output = $('#liquidctlOutput');
-  output.text('Saving...');
-  $.post('/plugins/liquidctl/include/execute.php', {
-    action: 'save',
-    ENABLED: $('[name="ENABLED"]').val(),
-    EXTRA_ARGS: $('[name="EXTRA_ARGS"]').val(),
-    STARTUP_COMMANDS: $('#startupCommands').val()
-  })
-    .done(function(data) { output.text(data); })
-    .fail(function(xhr) { output.text(xhr.responseText || 'Unable to save liquidctl settings.'); });
-}
-
-function runLiquidctl(action) {
-  const output = document.getElementById('liquidctlOutput');
-  output.textContent = 'Running...';
-  $.post('/plugins/liquidctl/include/execute.php', {action: action})
-    .done(function(data) { output.textContent = data; })
-    .fail(function(xhr) { output.textContent = xhr.responseText || 'Command failed'; });
-}
-</script>
+<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.1"></script>
+<script>LiquidctlUI.mount(document.getElementById('lcConfig'));</script>

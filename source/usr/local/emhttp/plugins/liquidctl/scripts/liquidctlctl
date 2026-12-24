@@ -41,6 +41,12 @@ case "${1:-}" in
   list)
     require_binary && "$BIN" list --verbose
     ;;
+  devices)
+    require_binary && "$BIN" --json list
+    ;;
+  status)
+    require_binary && "$BIN" --json status
+    ;;
   apply)
     run_commands
     ;;
@@ -49,7 +55,7 @@ case "${1:-}" in
     [ "$ENABLED" = yes ] && run_commands || true
     ;;
   *)
-    echo "Usage: $0 {version|list|apply|start}"
+    echo "Usage: $0 {version|list|devices|status|apply|start}"
     exit 2
     ;;
 esac

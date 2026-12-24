@@ -1,0 +1,28 @@
+#lcConfig { max-width: 1100px; }
+#lcConfig .lc-summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+#lcConfig h3 { margin:0 0 .5rem; }
+#lcConfig .lc-summary small { opacity:.75; }
+#lcConfig .lc-devices, #lcConfig .lc-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:1rem; margin:1rem 0; }
+#lcConfig .lc-card, #lcConfig .lc-device { border:1px solid currentColor; border-color:color-mix(in srgb,currentColor 26%,transparent); border-radius:8px; padding:1rem; min-width:0; }
+#lcConfig .lc-card header { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+#lcConfig .lc-card h4, #lcConfig .lc-device h4 { margin:0 0 .6rem; }
+#lcConfig .lc-fields { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; margin:.6rem 0; }
+#lcConfig input[type=number] { width:5.4rem; margin:0; text-align:right; }
+#lcConfig input[type=range] { flex:1; min-width:100px; }
+#lcConfig .lc-curve { border-collapse:collapse; width:100%; }
+#lcConfig .lc-curve th, #lcConfig .lc-curve td { text-align:left; padding:.3rem .4rem; }
+#lcConfig .lc-curve th { opacity:.8; }
+#lcConfig .lc-plot { width:100%; height:auto; max-height:160px; display:block; margin:.4rem 0; }
+#lcConfig .lc-error { color:#d64741; margin:.4rem 0; min-height:1em; }
+#lcConfig .lc-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:.75rem; }
+#lcConfig .lc-metric { display:flex; flex-direction:column; gap:.2rem; }
+#lcConfig .lc-metric strong { font-size:1.2rem; }
+#lcConfig .lc-metric small, #lcConfig .lc-hint { opacity:.8; }
+#lcConfig .lc-add, #lcConfig .lc-actions { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:1rem 0; }
+#lcConfig .lc-actions { justify-content:flex-end; }
+#lcConfig #lcDirty { margin-right:auto; }
+#lcConfig details { margin:1rem 0; }
+#lcConfig summary { cursor:pointer; padding:.5rem 0; }
+#lcConfig #startupCommands { width:100%; font-family:monospace; box-sizing:border-box; }
+#lcConfig .lc-output { white-space:pre-wrap; overflow-wrap:anywhere; margin:.8rem 0; }
+#lcConfig .lc-raw { white-space:pre-wrap; overflow-wrap:anywhere; font-family:monospace; }
