@@ -2,7 +2,7 @@
 header('Content-Type: application/json; charset=UTF-8');
 $control = '/usr/local/emhttp/plugins/liquidctl/scripts/openkrakenctl';
 $action = $_POST['action'] ?? '';
-if (!is_string($action) || !in_array($action, ['state','enable','disable','preview','start','stop'], true)) {
+if (!is_string($action) || !in_array($action, ['state','enable','disable','preview','start','stop','rgb-info','rgb-fixed'], true)) {
     http_response_code(400);
     exit(json_encode(['error'=>'Invalid action']));
 }
@@ -18,6 +18,16 @@ if ($action === 'preview' || $action === 'start') {
         exit(json_encode(['error'=>'Invalid display settings']));
     }
     array_push($cmd,$style,$interval,$color);
+}
+if ($action === 'rgb-fixed') {
+    $color=$_POST['color'] ?? '';
+    $brightness=$_POST['brightness'] ?? '';
+    if (!is_string($color) || !preg_match('/^[0-9a-fA-F]{6}$/D',$color) ||
+        !is_string($brightness) || !preg_match('/^(?:[0-9]|[1-9][0-9]|100)$/D',$brightness)) {
+        http_response_code(400);
+        exit(json_encode(['error'=>'Invalid fan colour or brightness']));
+    }
+    array_push($cmd,$color,$brightness);
 }
 $env=getenv(); $env['LC_ALL']='C';
 $process=proc_open($cmd,[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,null,$env);
@@ -52,7 +62,21 @@ if ($action==='state') {
     $lines=explode("\n",trim($out));
     $runtime='/var/run/liquidctl-openkraken/state.json';
     $detail=is_file($runtime)?json_decode((string)file_get_contents($runtime),true):null;
-    echo json_encode(['enabled'=>($lines[0]??'')==='enabled','running'=>($lines[1]??'')==='running','detail'=>$detail]);
+    $rgbFile='/boot/config/plugins/liquidctl/openkraken-rgb.json';
+    $rgb=is_file($rgbFile)?json_decode((string)file_get_contents($rgbFile),true):null;
+    echo json_encode(['enabled'=>($lines[0]??'')==='enabled','running'=>($lines[1]??'')==='running','detail'=>$detail,'rgb'=>$rgb]);
+} elseif ($action==='rgb-info' || $action==='rgb-fixed') {
+    $data=json_decode($out,true);
+    if (!is_array($data)||!isset($data['led_count'])) {http_response_code(500);exit(json_encode(['error'=>'Invalid RGB response']));}
+    if ($action==='rgb-fixed') {
+        $path='/boot/config/plugins/liquidctl/openkraken-rgb.json';
+        $last=['color'=>$data['color'],'brightness'=>$data['brightness'],'led_count'=>$data['led_count']];
+        // Record the last requested colour, not claimed physical readback.
+        if (file_put_contents($path.'.new',json_encode($last),LOCK_EX)===false || !rename($path.'.new',$path)) {
+            $data['message'].=' Unable to save last requested colour.';
+        }
+    }
+    echo json_encode($data);
 } elseif ($action==='preview') {
     $data=json_decode($out,true);
     if (!is_array($data)||!isset($data['png'])) {http_response_code(500);exit(json_encode(['error'=>'Invalid preview response']));}

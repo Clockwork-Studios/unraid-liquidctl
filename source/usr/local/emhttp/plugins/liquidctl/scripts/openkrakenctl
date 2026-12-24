@@ -48,6 +48,15 @@ case "${1:-}" in
     mv -f "$CONFIG.new" "$CONFIG"
     echo "OpenKraken disabled."
     ;;
+  rgb-info|rgb-fixed)
+    enabled || { echo "Enable OpenKraken first." >&2; exit 1; }
+    [ -x "$BIN" ] || { echo "OpenKraken executable is not installed." >&2; exit 1; }
+    if running; then echo "Stop the live LCD before editing fan RGB." >&2; exit 1; fi
+    if [ "$1" = rgb-info ]; then exec "$BIN" rgb-info; fi
+    [[ "${2:-}" =~ ^[a-fA-F0-9]{6}$ ]] || exit 2
+    [[ "${3:-}" =~ ^([0-9]|[1-9][0-9]|100)$ ]] || exit 2
+    exec "$BIN" rgb-fixed --color "$2" --brightness "$3"
+    ;;
   preview|start)
     enabled || { echo "Enable OpenKraken first." >&2; exit 1; }
     [ -x "$BIN" ] || { echo "OpenKraken executable is not installed." >&2; exit 1; }
@@ -58,6 +67,15 @@ case "${1:-}" in
     if [ "$1" = preview ]; then
       exec "$BIN" preview --style "$2" --interval "$3" --color "$4"
     fi
+    # The 3014's image upload protocol needs liquidctl PR #912, not in 1.16.0.
+    # Allow read-only previews but prevent starting its live LCD service.
+    for vendor in /sys/bus/usb/devices/*/idVendor; do
+      [ -r "$vendor" ] || continue
+      if [ "$(cat "$vendor")" = 1e71 ] && [ "$(cat "${vendor%/*}/idProduct" 2>/dev/null || true)" = 3014 ]; then
+        echo "Kraken Plus live LCD uploads are paused until liquidctl PR #912 is included. Fan RGB remains available." >&2
+        exit 1
+      fi
+    done
     rm -f "$RUNTIME/state.json" "$RUNTIME/frame.png"
     # Drop the service lock descriptor in the child; the Python process obtains
     # the separate device lock before opening the cooler.

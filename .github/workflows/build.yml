@@ -21,7 +21,7 @@ jobs:
       - name: Build self-contained liquidctl bundle
         env:
           PYTHON: python3
-          VERSION: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '2026.12.24.2' }}
+          VERSION: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '2026.12.24.3' }}
           PIP_ROOT_USER_ACTION: ignore
           PIP_DISABLE_PIP_VERSION_CHECK: 1
         run: bash scripts/build-release.sh

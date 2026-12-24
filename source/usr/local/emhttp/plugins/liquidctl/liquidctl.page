@@ -11,7 +11,7 @@ $commands = is_file($commandsFile) ? file_get_contents($commandsFile) : '';
 $control = '/usr/local/emhttp/plugins/liquidctl/scripts/liquidctlctl';
 $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
 ?>
-<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.2">
+<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.3">
 <div id="lcConfig">
   <div class="lc-summary">
     <div><h3>Liquid cooling control</h3><small id="liquidctlVersion"><?=htmlspecialchars($version, ENT_QUOTES)?></small></div>
@@ -22,7 +22,6 @@ $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
   </div>
   <form id="liquidctlSettings" name="liquidctl_settings" onsubmit="return false">
     <h3>Startup configuration</h3>
-    <p><a href="/Settings/openkraken">Optional OpenKraken LCD controls</a></p>
     <table class="settings">
       <tr><td>Apply commands when Unraid starts:</td><td><select name="ENABLED">
         <?=mk_option($enabled, 'yes', 'Yes')?>
@@ -57,6 +56,56 @@ $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
     </div>
   </form>
   <div id="liquidctlOutput" class="lc-output" role="status" aria-live="polite"></div>
+<section id="okConfig" style="margin-top:2rem">
+  <div class="lc-summary"><div><h3>Optional Kraken RGB and LCD</h3><small>Headless adaptation of OpenKraken 0.6.1</small></div></div>
+  <p>The optional integration uses OpenKraken’s lighting and sensor-display support. Cooling remains controlled by the startup configuration above. Fan RGB works independently of the LCD service.</p>
+  <section class="lc-card">
+    <h4>Optional integration</h4>
+    <p id="okState" aria-live="polite">Checking service…</p>
+    <button type="button" id="okEnable" disabled>Enable OpenKraken</button>
+    <button type="button" id="okDisable" disabled>Disable OpenKraken</button>
+  </section>
+  <section class="lc-card" id="okRgbControls" hidden style="margin-top:1rem">
+    <h4>Radiator fan RGB</h4>
+    <p id="okRgbInfo" aria-live="polite">Detect the Kraken Plus fan chain to enable colour controls.</p>
+    <div class="lc-fields">
+      <button type="button" id="okRgbDetect">Detect fan LEDs</button>
+      <label>Colour <input type="color" id="okRgbColor" value="#ff0000"></label>
+      <label>Brightness % <input type="range" id="okRgbBrightness" min="0" max="100" value="100"><output id="okRgbBrightnessValue">100%</output></label>
+    </div>
+    <div class="lc-fields">
+      <button type="button" id="okRgbApply" disabled>Apply fan colour</button>
+      <button type="button" id="okRgbOff" disabled>Turn LEDs off</button>
+    </div>
+    <p id="okRgbLast" class="lc-hint">No recorded fan colour. This control changes the LEDs only, not fan speed.</p>
+    <p class="lc-hint">Kraken Plus reports one radiator fan lighting channel. The last requested colour is recorded, not read back; it may reset when the cooler loses power. No background process is required for fixed RGB.</p>
+  </section>
+  <section class="lc-card" id="okControls" hidden style="margin-top:1rem">
+    <h4>Sensor display</h4>
+    <div class="lc-fields">
+      <label>Layout <select id="okStyle">
+        <option value="liquid_ring">Liquid ring</option><option value="cpu_gpu">CPU / GPU split</option>
+        <option value="triple">All sensors</option><option value="dual_ring">CPU / GPU rings</option>
+        <option value="bars">Temperature bars</option>
+      </select></label>
+      <label>Ring colour <input type="color" id="okColor" value="#7c3aed"></label>
+      <label>Refresh interval <select id="okInterval"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option></select></label>
+    </div>
+    <div class="lc-fields">
+      <button type="button" id="okPreview">Preview with live readings</button>
+      <button type="button" id="okStart">Start live LCD</button>
+      <button type="button" id="okStop">Stop live LCD</button>
+    </div>
+    <p class="lc-hint">Preview is read-only. Kraken Plus live LCD uploads are paused pending liquidctl PR #912. On compatible devices, starting initializes the Kraken display and takes exclusive control of the device; stop the live display before running liquidctl startup commands. A normal stop restores the cooler's firmware liquid-temperature display. Live display does not automatically restart on boot.</p>
+    <img id="okImage" alt="Rendered OpenKraken LCD preview" hidden style="width:min(100%,320px);height:auto;border-radius:50%;display:block;margin:1rem auto;">
+    <div id="okMetrics" class="lc-metrics"></div>
+  </section>
+  <div class="lc-output" id="okOutput" role="status" aria-live="polite"></div>
+  <p>Uses <a href="https://github.com/davidboulay/OpenKraken" target="_blank" rel="noopener noreferrer">OpenKraken by David Boulay</a> (MIT). Fan RGB is supported for the detected Kraken Plus. Other desktop-only features are not included.</p>
+</section>
 </div>
-<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.2"></script>
+<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.3"></script>
 <script>LiquidctlUI.mount(document.getElementById('lcConfig'));</script>
+
+<script src="/plugins/liquidctl/include/openkraken-ui.js?v=2026.12.24.3"></script>
+<script>OpenKrakenUI.mount(document.getElementById('okConfig'));</script>

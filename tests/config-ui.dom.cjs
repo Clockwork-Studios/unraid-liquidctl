@@ -20,7 +20,7 @@ async function main(){
   const mount=doc.querySelector('#lcConfig');
   api.mount(mount);
   const raw=doc.querySelector('#startupCommands'),original=raw.value;
-  const cards=()=>[...doc.querySelectorAll('.lc-card')];
+  const cards=()=>[...doc.querySelectorAll('#lcCards .lc-card')];
   assert.equal(cards().length,5);
   assert.equal(doc.querySelectorAll('svg.lc-plot').length,2);
   assert.equal(doc.querySelector('#lcSave').disabled,true);

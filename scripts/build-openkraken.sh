@@ -6,7 +6,7 @@ PYTHON=${PYTHON:-python3}
 export PYTHONPATH="$ROOT/vendor${PYTHONPATH:+:$PYTHONPATH}"
 cd "$ROOT"
 "$PYTHON" -m PyInstaller --clean --noconfirm --onefile --name openkraken \
-  --collect-all liquidctl --collect-all usb --hidden-import hid \
+  --collect-all liquidctl --collect-all usb --hidden-import hid --hidden-import hidraw \
   --add-binary "/usr/lib/x86_64-linux-gnu/libusb-1.0.so.0:." \
   --add-data "$ROOT/vendor/openkraken/resources:openkraken/resources" \
   "$ROOT/build/openkraken_entry.py"

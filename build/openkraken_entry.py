@@ -141,10 +141,11 @@ def stream(args):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("action",choices=("preview","stream","version","selftest"))
+    parser.add_argument("action",choices=("preview","stream","version","selftest","rgb-info","rgb-fixed"))
     parser.add_argument("--style",default="liquid_ring")
     parser.add_argument("--interval",type=int,default=10)
     parser.add_argument("--color",default="7c3aed")
+    parser.add_argument("--brightness",type=int,default=100)
     args=parser.parse_args()
     if args.action=="version":
         print("OpenKraken headless adapter 0.6.1")
@@ -153,11 +154,18 @@ def main():
         # Import the full driver graph without discovering or accessing hardware.
         from liquidctl.driver.kraken3 import KrakenZ3
         from openkraken.backend.device import KrakenDevice
+        import hidraw
+        import kraken_rgb
         print("OpenKraken device imports OK")
         return 0
     logging.basicConfig(level=logging.INFO,stream=sys.stderr)
     try:
-        (preview if args.action=="preview" else stream)(args)
+        if args.action in ("rgb-info","rgb-fixed"):
+            from kraken_rgb import operate
+            with device_lock():
+                print(json.dumps(operate(args.action,args.color,args.brightness)))
+        else:
+            (preview if args.action=="preview" else stream)(args)
         return 0
     except Exception as exc:
         LOG.exception("OpenKraken operation failed")
