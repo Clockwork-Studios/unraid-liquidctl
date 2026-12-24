@@ -1,0 +1,42 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {JSDOM}=require('jsdom');
+async function main(){
+  const base='source/usr/local/emhttp/plugins/liquidctl/';
+  const page=fs.readFileSync(base+'openkraken.page','utf8');
+  const js=fs.readFileSync(base+'include/openkraken-ui.js','utf8');
+  const dom=new JSDOM(page.substring(page.indexOf('---')+3),{runScripts:'outside-only',url:'http://lunala.test/Settings/openkraken'});
+  const w=dom.window,doc=w.document,requests=[];
+  let enabled=false,running=false;
+  w.jQuery={ajax(opts){
+    requests.push(opts.data);
+    const action=opts.data.action;
+    if(action==='enable')enabled=true;
+    if(action==='disable')enabled=false;
+    if(action==='start')running=true;
+    if(action==='stop')running=false;
+    const data=action==='state'?{enabled,running,detail:running?{state:'running',liquid_temp:26}:null}:action==='preview'?{png:'YWJj',liquid_temp:26,pump_rpm:2350}:{message:'OK'};
+    return {done(fn){queueMicrotask(()=>fn(data));return this;},fail(){return this;}};
+  }};
+  w.confirm=()=>false;
+  w.eval(js);w.OpenKrakenUI.mount(doc.querySelector('#lcConfig'));
+  const tick=()=>new Promise(r=>setTimeout(r,0));
+  await tick();
+  assert.equal(doc.querySelector('#okControls').hidden,true);
+  assert.equal(doc.querySelector('#okStart').disabled,true);
+  doc.querySelector('#okEnable').click();await tick();
+  assert.equal(doc.querySelector('#okControls').hidden,false);
+  doc.querySelector('#okPreview').click();await tick();
+  assert.match(doc.querySelector('#okMetrics').textContent,/26 °C/);
+  assert.equal(doc.querySelector('#okImage').hidden,false);
+  doc.querySelector('#okStart').click();await tick();
+  assert.equal(requests.some(x=>x.action==='start'),false,'cancelled confirmation did not start hardware');
+  w.confirm=()=>true;doc.querySelector('#okStart').click();await tick();
+  assert.equal(doc.querySelector('#okPreview').disabled,true);
+  doc.querySelector('#okStop').click();await tick();
+  doc.querySelector('#okDisable').click();await tick();
+  assert.equal(doc.querySelector('#okControls').hidden,true);
+  assert.deepEqual(requests.filter(x=>x.action!=='state').map(x=>x.action),['enable','preview','start','stop','disable']);
+  dom.window.close();console.log('OpenKraken native page: disabled default, enable, preview, start confirmation, stop, disable passed.');
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

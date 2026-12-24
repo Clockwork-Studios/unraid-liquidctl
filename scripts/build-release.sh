@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-VERSION=${VERSION:-2026.12.24.1}
+VERSION=${VERSION:-2026.12.24.2}
 PYTHON=${PYTHON:-python3}
 STAGE="$ROOT/.build/liquidctl"
 DIST="$ROOT/dist"
@@ -20,8 +20,12 @@ mkdir -p "$STAGE/bin" "$DIST"
   "$ROOT/build/liquidctl_entry.py"
 
 cp "$ROOT/dist/liquidctl" "$STAGE/bin/liquidctl"
+bash "$ROOT/scripts/build-openkraken.sh"
+cp "$ROOT/dist/openkraken" "$STAGE/bin/openkraken"
+cp "$ROOT/vendor/openkraken/LICENSE" "$STAGE/OPENKRAKEN-LICENSE"
+chmod 755 "$STAGE/bin/openkraken"
 cp -a "$ROOT/source/usr/local/emhttp/plugins/liquidctl/." "$STAGE/"
-chmod 755 "$STAGE/bin/liquidctl" "$STAGE/scripts/liquidctlctl" "$STAGE/event/started"
+chmod 755 "$STAGE/bin/liquidctl" "$STAGE/scripts/liquidctlctl" "$STAGE/scripts/openkrakenctl" "$STAGE/event/started"
 printf '%s\n' "$VERSION" > "$STAGE/VERSION"
 
 tar -C "$ROOT/.build" -czf "$DIST/liquidctl-$VERSION.tgz" liquidctl

@@ -1,0 +1,7 @@
+/.build/
+/dist/
+/build/liquidctl/
+/build/openkraken/
+/*.spec
+__pycache__/
+*.pyc

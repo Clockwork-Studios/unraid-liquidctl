@@ -22,7 +22,16 @@ require_binary() {
   fi
 }
 
+lock_device() {
+  exec 9>/var/run/liquidctl-device.lock
+  flock -n 9 || {
+    echo "The cooler is busy. Stop the OpenKraken live display before running liquidctl commands." >&2
+    return 1
+  }
+}
+
 run_commands() {
+  lock_device || return 1
   require_binary || return 1
   load_config
   [ -s "$COMMANDS_FILE" ] || { echo "No startup commands configured."; return 0; }
@@ -39,13 +48,13 @@ case "${1:-}" in
     require_binary && "$BIN" --version
     ;;
   list)
-    require_binary && "$BIN" list --verbose
+    lock_device && require_binary && "$BIN" list --verbose
     ;;
   devices)
-    require_binary && "$BIN" --json list
+    lock_device && require_binary && "$BIN" --json list
     ;;
   status)
-    require_binary && "$BIN" --json status
+    lock_device && require_binary && "$BIN" --json status
     ;;
   apply)
     run_commands

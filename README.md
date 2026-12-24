@@ -26,12 +26,12 @@ Download the `liquidctl-unraid` artifact and place its `.tgz` file in `dist/`.
 To build directly on Linux instead:
 
 ```bash
-VERSION=2026.12.24.1 PYTHON=python3 ./scripts/build-release.sh
+VERSION=2026.12.24.2 PYTHON=python3 ./scripts/build-release.sh
 ```
 
 ## Local Unraid test
 
-After the `2026.12.24.1` GitHub release exists, copy the repository to `/mnt/user/temp/plugins/liquidctl`, then run:
+After the `2026.12.24.2` GitHub release exists, copy the repository to `/mnt/user/temp/plugins/liquidctl`, then run:
 
 ```bash
 installplg /mnt/user/temp/plugins/liquidctl/liquidctl.plg
@@ -45,13 +45,13 @@ Open `/Settings/liquidctl` in the Unraid web interface.
 
 ## Install from GitHub
 
-After publishing the `2026.12.24.1` release, install this URL from **Plugins > Install Plugin**:
+After publishing the `2026.12.24.2` release, install this URL from **Plugins > Install Plugin**:
 
 ```text
 https://github.com/Clockwork-Studios/unraid-liquidctl/releases/latest/download/liquidctl.plg
 ```
 
-Creating the matching `2026.12.24.1` Git tag runs the build and publishes both required release assets automatically.
+Creating the matching `2026.12.24.2` Git tag runs the build and publishes both required release assets automatically.
 
 The bundled settings icon is a PNG version of the official `liquidctl_logo_v1_circle_256` asset from the [liquidctl repository](https://github.com/liquidctl/liquidctl).
 
@@ -66,3 +66,9 @@ set pump speed 80
 ```
 
 Use liquidctl selection arguments such as `--match`, `--vendor`, or `--product` in **Global arguments** when commands should target a particular device.
+
+## Optional OpenKraken LCD controls
+
+Open **Settings → User Utilities → OpenKraken** and enable the integration. It includes unmodified OpenKraken v0.6.1 sensor, device, and LCD rendering modules (MIT license; see vendor/openkraken). No Qt desktop or extra listening port is needed.
+
+Choose one of five LCD layouts, accent colour and update interval, then preview with current readings without initializing the cooler. Starting the live LCD is a separate confirmed hardware operation and obtains an exclusive lock on the Kraken; stop it before running liquidctl startup commands. It does not change fan or pump profiles. A normal stop restores the device's firmware liquid-temperature mode. The enable preference persists but live streaming does not automatically restart on boot. RGB and desktop-only features are not yet included.

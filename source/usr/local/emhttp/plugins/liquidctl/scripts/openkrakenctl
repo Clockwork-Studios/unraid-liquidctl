@@ -1,0 +1,71 @@
+#!/bin/bash
+# The native Unraid page owns this optional headless LCD service.
+set -euo pipefail
+BIN=/usr/local/emhttp/plugins/liquidctl/bin/openkraken
+CONFIG=/boot/config/plugins/liquidctl/openkraken.enabled
+RUNTIME=/var/run/liquidctl-openkraken
+PIDFILE="$RUNTIME/pid"
+mkdir -p -m 700 "$RUNTIME"
+exec 8>"$RUNTIME/service.lock"
+flock -x 8
+enabled() { [ -f "$CONFIG" ] && [ "$(cat "$CONFIG")" = yes ]; }
+running() {
+  [ -f "$PIDFILE" ] || return 1
+  local pid
+  pid=$(cat "$PIDFILE")
+  [[ "$pid" =~ ^[1-9][0-9]*$ ]] || return 1
+  [ "$(readlink "/proc/$pid/exe" 2>/dev/null || true)" = "$BIN" ] || return 1
+  grep -zFxq stream "/proc/$pid/cmdline" 2>/dev/null
+}
+stop_service() {
+  if running; then
+    local pid
+    pid=$(cat "$PIDFILE")
+    kill -TERM "$pid"
+    for ((i=0;i<100;i++)); do
+      if ! running; then rm -f "$PIDFILE"; return 0; fi
+      sleep .2
+    done
+    echo "Live display is still stopping; try again shortly." >&2
+    return 1
+  fi
+  rm -f "$PIDFILE"
+}
+case "${1:-}" in
+  state)
+    if enabled; then printf 'enabled\n'; else printf 'disabled\n'; fi
+    if running; then printf 'running\n'; else printf 'stopped\n'; fi
+    ;;
+  enable)
+    [ -x "$BIN" ] || { echo "OpenKraken executable is not installed." >&2; exit 1; }
+    printf 'yes\n' > "$CONFIG.new"
+    mv -f "$CONFIG.new" "$CONFIG"
+    echo "OpenKraken enabled. Start the live display separately when ready."
+    ;;
+  disable)
+    stop_service
+    printf 'no\n' > "$CONFIG.new"
+    mv -f "$CONFIG.new" "$CONFIG"
+    echo "OpenKraken disabled."
+    ;;
+  preview|start)
+    enabled || { echo "Enable OpenKraken first." >&2; exit 1; }
+    [ -x "$BIN" ] || { echo "OpenKraken executable is not installed." >&2; exit 1; }
+    [[ "${2:-}" =~ ^(liquid_ring|cpu_gpu|triple|dual_ring|bars)$ ]] || exit 2
+    [[ "${3:-}" =~ ^(5|10|15|30)$ ]] || exit 2
+    [[ "${4:-}" =~ ^[a-fA-F0-9]{6}$ ]] || exit 2
+    if running; then echo "Stop the live display before starting or previewing another style." >&2; exit 1; fi
+    if [ "$1" = preview ]; then
+      exec "$BIN" preview --style "$2" --interval "$3" --color "$4"
+    fi
+    rm -f "$RUNTIME/state.json" "$RUNTIME/frame.png"
+    # Drop the service lock descriptor in the child; the Python process obtains
+    # the separate device lock before opening the cooler.
+    nohup "$BIN" stream --style "$2" --interval "$3" --color "$4" \
+      </dev/null >"$RUNTIME/service.log" 2>&1 8>&- &
+    echo "$!" > "$PIDFILE"
+    echo "Starting live LCD display. Check service status for confirmation."
+    ;;
+  stop) stop_service; echo "Live LCD display stopped." ;;
+  *) echo "Invalid OpenKraken action." >&2; exit 2 ;;
+esac

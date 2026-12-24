@@ -11,7 +11,7 @@ $commands = is_file($commandsFile) ? file_get_contents($commandsFile) : '';
 $control = '/usr/local/emhttp/plugins/liquidctl/scripts/liquidctlctl';
 $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
 ?>
-<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.1">
+<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.2">
 <div id="lcConfig">
   <div class="lc-summary">
     <div><h3>Liquid cooling control</h3><small id="liquidctlVersion"><?=htmlspecialchars($version, ENT_QUOTES)?></small></div>
@@ -22,6 +22,7 @@ $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
   </div>
   <form id="liquidctlSettings" name="liquidctl_settings" onsubmit="return false">
     <h3>Startup configuration</h3>
+    <p><a href="/Settings/openkraken">Optional OpenKraken LCD controls</a></p>
     <table class="settings">
       <tr><td>Apply commands when Unraid starts:</td><td><select name="ENABLED">
         <?=mk_option($enabled, 'yes', 'Yes')?>
@@ -57,5 +58,5 @@ $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
   </form>
   <div id="liquidctlOutput" class="lc-output" role="status" aria-live="polite"></div>
 </div>
-<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.1"></script>
+<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.2"></script>
 <script>LiquidctlUI.mount(document.getElementById('lcConfig'));</script>

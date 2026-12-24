@@ -26,3 +26,5 @@
 #lcConfig #startupCommands { width:100%; font-family:monospace; box-sizing:border-box; }
 #lcConfig .lc-output { white-space:pre-wrap; overflow-wrap:anywhere; margin:.8rem 0; }
 #lcConfig .lc-raw { white-space:pre-wrap; overflow-wrap:anywhere; font-family:monospace; }
+
+#lcConfig [hidden] { display:none !important; }

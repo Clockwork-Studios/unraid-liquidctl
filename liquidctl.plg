@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name       "liquidctl">
 <!ENTITY author     "sk1pp">
-<!ENTITY version    "2026.12.24.1">
+<!ENTITY version    "2026.12.24.2">
 <!ENTITY launch     "Settings/&name;">
 <!ENTITY pluginURL  "https://github.com/Clockwork-Studios/unraid-liquidctl/releases/latest/download/&name;.plg">
 <!ENTITY bundle     "&name;-&version;.tgz">
@@ -11,6 +11,10 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" support="https://github.com/Clockwork-Studios/unraid-liquidctl/issues">
 
 <CHANGES>
+### 2026.12.24.2
+- Optional OpenKraken web page for read-only LCD previews and live sensor displays.
+- Exclusive device lock; enable and start explicitly.
+
 ### 2026.12.24.1
 - Add visual fan and pump duty/temperature curves, LCD settings, and live device telemetry.
 - Preserve advanced startup commands and separate saving from running commands.
@@ -72,9 +76,14 @@ set -e
   echo "Missing release bundle: /boot/config/plugins/&name;/&bundle;"
   exit 1
 }
+if [ -x /usr/local/emhttp/plugins/&name;/scripts/openkrakenctl ]; then
+  /usr/local/emhttp/plugins/&name;/scripts/openkrakenctl stop || exit 1
+fi
 rm -rf /usr/local/emhttp/plugins/&name;
 tar -xzf /boot/config/plugins/&name;/&bundle; -C /usr/local/emhttp/plugins
 chmod 755 /usr/local/emhttp/plugins/&name;/bin/liquidctl
+chmod 755 /usr/local/emhttp/plugins/&name;/bin/openkraken
+chmod 755 /usr/local/emhttp/plugins/&name;/scripts/openkrakenctl
 chmod 755 /usr/local/emhttp/plugins/&name;/scripts/liquidctlctl
 chmod 755 /usr/local/emhttp/plugins/&name;/event/started
 ln -sf /usr/local/emhttp/plugins/&name;/bin/liquidctl /usr/local/bin/liquidctl
@@ -86,6 +95,9 @@ echo "liquidctl &version; installed."
 <FILE Run="/bin/bash" Method="remove">
 <INLINE>
 rm -f /usr/local/bin/liquidctl
+if [ -x /usr/local/emhttp/plugins/&name;/scripts/openkrakenctl ]; then
+  /usr/local/emhttp/plugins/&name;/scripts/openkrakenctl stop || exit 1
+fi
 rm -rf /usr/local/emhttp/plugins/&name;
 rm -f /boot/config/plugins/&name;/&name;-*.tgz
 echo "liquidctl removed. Settings remain in /boot/config/plugins/&name;."
