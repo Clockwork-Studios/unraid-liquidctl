@@ -11,7 +11,7 @@ $commands = is_file($commandsFile) ? file_get_contents($commandsFile) : '';
 $control = '/usr/local/emhttp/plugins/liquidctl/scripts/liquidctlctl';
 $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
 ?>
-<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.3">
+<link rel="stylesheet" href="/plugins/liquidctl/include/config-ui.css?v=2026.12.24.4">
 <div id="lcConfig">
   <div class="lc-summary">
     <div><h3>Liquid cooling control</h3><small id="liquidctlVersion"><?=htmlspecialchars($version, ENT_QUOTES)?></small></div>
@@ -29,16 +29,23 @@ $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
       </select></td></tr>
       <tr><td>Global device arguments:</td><td><input type="text" name="EXTRA_ARGS" value="<?=htmlspecialchars($extraArgs, ENT_QUOTES)?>" placeholder="Optional (e.g. --match Kraken)"></td></tr>
     </table>
-    <p>Configure the commands below in execution order. Changes are saved to startup configuration only. They do not affect the cooler until you run the saved commands or restart with startup enabled.</p>
+    <p>Configure the commands below in execution order, top to bottom. Use the arrows to move a command. Changes are saved to startup configuration only. They do not affect the cooler until you run the saved commands or restart with startup enabled.</p>
     <div id="lcCards" class="lc-cards"></div>
     <div class="lc-add">
       <label for="lcAddKind">Add command:</label>
       <select id="lcAddKind">
         <option value="fan">Fan speed</option>
         <option value="pump">Pump speed</option>
+        <option value="speed">Other speed channel</option>
         <option value="initialize">Initialize all devices</option>
         <option value="orientation">LCD orientation</option>
         <option value="brightness">LCD brightness</option>
+        <option value="color">Native RGB lighting</option>
+        <option value="screen">Screen mode / image</option>
+        <option value="list">List devices (diagnostic)</option>
+        <option value="status">Read device status (diagnostic)</option>
+        <option value="--version">Version (diagnostic)</option>
+        <option value="--help">Help (diagnostic)</option>
       </select>
       <button type="button" id="lcAdd">Add</button>
     </div>
@@ -77,6 +84,7 @@ $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
       <button type="button" id="okRgbApply" disabled>Apply fan colour</button>
       <button type="button" id="okRgbOff" disabled>Turn LEDs off</button>
     </div>
+    <div class="lc-rgb-preview" id="okRgbPreview" aria-label="Illustrative radiator fan LED colour preview"></div>
     <p id="okRgbLast" class="lc-hint">No recorded fan colour. This control changes the LEDs only, not fan speed.</p>
     <p class="lc-hint">Kraken Plus reports one radiator fan lighting channel. The last requested colour is recorded, not read back; it may reset when the cooler loses power. No background process is required for fixed RGB.</p>
   </section>
@@ -104,8 +112,8 @@ $version = trim((string) shell_exec(escapeshellarg($control).' version 2>&1'));
   <p>Uses <a href="https://github.com/davidboulay/OpenKraken" target="_blank" rel="noopener noreferrer">OpenKraken by David Boulay</a> (MIT). Fan RGB is supported for the detected Kraken Plus. Other desktop-only features are not included.</p>
 </section>
 </div>
-<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.3"></script>
+<script src="/plugins/liquidctl/include/config-ui.js?v=2026.12.24.4"></script>
 <script>LiquidctlUI.mount(document.getElementById('lcConfig'));</script>
 
-<script src="/plugins/liquidctl/include/openkraken-ui.js?v=2026.12.24.3"></script>
+<script src="/plugins/liquidctl/include/openkraken-ui.js?v=2026.12.24.4"></script>
 <script>OpenKrakenUI.mount(document.getElementById('okConfig'));</script>

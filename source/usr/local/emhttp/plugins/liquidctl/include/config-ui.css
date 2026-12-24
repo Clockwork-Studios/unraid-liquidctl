@@ -28,3 +28,37 @@
 #lcConfig .lc-raw { white-space:pre-wrap; overflow-wrap:anywhere; font-family:monospace; }
 
 #lcConfig [hidden] { display:none !important; }
+
+/* OpenKraken-inspired horizontal command rows, respecting the native Unraid theme. */
+#lcConfig { --lc-accent: #8b5cf6; }
+#lcConfig #lcCards { grid-template-columns:minmax(0,1fr); }
+#lcConfig #lcCards > .lc-card { display:grid; grid-template-columns:minmax(165px,1fr) minmax(0,3fr); gap:.5rem 1.25rem; align-items:start; border-radius:12px; background:color-mix(in srgb,currentColor 3%,transparent); }
+#lcConfig #lcCards > .lc-card > header { flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:.5rem; }
+#lcConfig #lcCards > .lc-card > .lc-error { grid-column:2; }
+#lcConfig .lc-card-heading { display:flex; align-items:center; gap:.6rem; }
+#lcConfig .lc-card-heading h4 { margin:0; }
+#lcConfig .lc-order { display:grid; place-items:center; width:2rem;height:2rem; border-radius:8px; background:color-mix(in srgb,var(--lc-accent) 20%,transparent); color:var(--lc-accent); font-weight:700; flex:none; }
+#lcConfig .lc-card-actions { display:flex; gap:.25rem; flex-wrap:wrap; }
+#lcConfig .lc-card-actions button { padding:.4rem .6rem; min-width:2rem; margin:0; }
+#lcConfig .lc-card-body { min-width:0; }
+#lcConfig .lc-card-body input[type=text] { min-width:10rem; max-width:100%; }
+#lcConfig .lc-options { width:min(100%,23rem); }
+#lcConfig .lc-curve-grid { display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start; }
+#lcConfig .lc-chart { min-width:0; padding:.65rem; border:1px solid color-mix(in srgb,currentColor 16%,transparent); border-radius:8px; }
+#lcConfig .lc-plot { max-height:240px; min-height:140px; touch-action:none; }
+#lcConfig .lc-drag-point { cursor:grab; }
+#lcConfig .lc-drag-point:active { cursor:grabbing; }
+#lcConfig .lc-fields input[type=range] { accent-color:var(--lc-accent); }
+#lcConfig .lc-metric { padding:.7rem; background:color-mix(in srgb,var(--lc-accent) 8%,transparent); border-radius:8px; }
+#lcConfig .lc-metric strong { color:color-mix(in srgb,var(--lc-accent) 65%,currentColor); }
+#lcConfig .lc-card-body input[type=color] { min-height:2rem; min-width:2.5rem; }
+#lcConfig #okRgbControls, #lcConfig #okControls { border-radius:12px; }
+@media(max-width:760px){
+  #lcConfig #lcCards > .lc-card { grid-template-columns:minmax(0,1fr); }
+  #lcConfig #lcCards > .lc-card > .lc-error { grid-column:auto; }
+  #lcConfig .lc-curve-grid { grid-template-columns:minmax(0,1fr); }
+}
+
+#lcConfig .lc-rgb-preview { display:flex; flex-wrap:wrap; gap:1rem; padding:.5rem 0; }
+#lcConfig .lc-fan-ring { width:80px;height:80px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 18%,transparent);position:relative;background:#12131a; }
+#lcConfig .lc-fan-ring span { position:absolute; width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);border:1px solid #5a5b65; }

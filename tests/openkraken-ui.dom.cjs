@@ -28,6 +28,7 @@ async function main(){
   doc.querySelector('#okEnable').click();await tick();await tick();
   assert.match(doc.querySelector('#okRgbInfo').textContent,/24 LEDs/);
   assert.equal(doc.querySelector('#okRgbApply').disabled,false);
+  assert.equal(doc.querySelectorAll('.lc-fan-ring').length,3);
   assert.equal(doc.querySelector('#okStart').disabled,true,'Plus LCD streaming is blocked');
   doc.querySelector('#okRgbColor').value='#ff0000';
   doc.querySelector('#okRgbApply').click();await tick();

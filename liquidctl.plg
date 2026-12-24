@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name       "liquidctl">
 <!ENTITY author     "sk1pp">
-<!ENTITY version    "2026.12.24.3">
+<!ENTITY version    "2026.12.24.4">
 <!ENTITY launch     "Settings/&name;">
 <!ENTITY pluginURL  "https://github.com/Clockwork-Studios/unraid-liquidctl/releases/latest/download/&name;.plg">
 <!ENTITY bundle     "&name;-&version;.tgz">
@@ -11,6 +11,11 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" support="https://github.com/Clockwork-Studios/unraid-liquidctl/issues">
 
 <CHANGES>
+### 2026.12.24.4
+- OpenKraken-inspired ordered horizontal startup cards, draggable cooling curves and profiles.
+- Presets for general speed, native RGB, LCD media/modes, initialization, diagnostics and command options.
+- Fan RGB swatches and illustrative LED previews.
+
 ### 2026.12.24.3
 - Unified liquidctl and optional OpenKraken controls on one settings page.
 - Kraken Plus single-channel radiator RGB with discovered accessory LED count, fixed colour and brightness.

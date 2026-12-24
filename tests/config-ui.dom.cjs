@@ -23,12 +23,14 @@ async function main(){
   const cards=()=>[...doc.querySelectorAll('#lcCards .lc-card')];
   assert.equal(cards().length,5);
   assert.equal(doc.querySelectorAll('svg.lc-plot').length,2);
+  assert.deepEqual([...doc.querySelectorAll('.lc-order')].map(x=>x.textContent),['01','02','03','04','05']);
+  assert.equal(doc.querySelectorAll('.lc-drag-point').length,8);
   assert.equal(doc.querySelector('#lcSave').disabled,true);
   const pump=cards().find(c=>c.querySelector('h4').textContent==='Pump speed');
   const duty=pump.querySelector('input[aria-label="Point 1 duty"]');
   duty.value='101';duty.dispatchEvent(new window.Event('input'));
   assert.equal(doc.querySelector('#lcRun').disabled,true);
-  assert.match(pump.querySelector('.lc-error').textContent,/0 to 100/);
+  assert.match(pump.querySelector('.lc-error').textContent,/20–100/);
   assert.equal(raw.value,original);
   duty.value='55';duty.dispatchEvent(new window.Event('input'));
   assert.equal(raw.value,original.replace('set pump speed 20 50','set pump speed 20 55'));
@@ -47,7 +49,33 @@ async function main(){
   assert.match(doc.querySelector('#lcDevices').textContent,/Kraken 2024 Plus/);
   assert.match(doc.querySelector('#lcDevices').textContent,/26 °C/);
   assert.match(doc.querySelector('#lcDevices').textContent,/2393 rpm/);
-  console.log('DOM integration passed: existing curves, validation, save-only, run confirmation, read-only telemetry.');
+  // Verify the visual graph manipulates the same startup command, without
+  // making any server request until an explicit save.
+  const currentPump=cards().find(c=>c.querySelector('h4').textContent==='Pump speed');
+  const graph=currentPump.querySelector('svg');
+  graph.getBoundingClientRect=()=>({left:0,top:0,width:300,height:165});
+  graph.querySelector('[data-point-index="1"]').dispatchEvent(new window.MouseEvent('pointerdown',{bubbles:true}));
+  const min=Number(graph.dataset.tempMin),max=Number(graph.dataset.tempMax);
+  graph.dispatchEvent(new window.MouseEvent('pointermove',{bubbles:true,clientX:28+(31-min)/(max-min)*260,clientY:143-80*1.3}));
+  graph.dispatchEvent(new window.MouseEvent('pointerup',{bubbles:true}));
+  assert.match(raw.value,/set pump speed 20 55 31 80/);
+  const pick=doc.querySelector('#lcAddKind');
+  for(const kind of ['speed','color','screen','list','status','--version','--help']){
+    pick.value=kind;doc.querySelector('#lcAdd').click();
+  }
+  assert.match(raw.value,/set external color fixed ffffff/);
+  assert.match(raw.value,/set lcd screen liquid/);
+  assert.equal(cards().length,12);
+  const colorCard=cards().find(c=>c.querySelector('h4').textContent==='Native RGB lighting');
+  colorCard.querySelector('.lc-options').value='--speed slow';
+  colorCard.querySelector('.lc-options').dispatchEvent(new window.Event('input'));
+  assert.match(raw.value,/--speed slow set external color fixed ffffff/);
+  const beforeMove=raw.value;
+  colorCard.querySelector('[aria-label="Move command up"]').click();
+  assert.notEqual(raw.value,beforeMove);
+  assert.equal(cards().length,12);
+  assert.equal(requests.length,3,'new cards and drag remain local until saved');
+  console.log('DOM integration passed: existing curves, draggable points, new presets, order, validation, save-only, run confirmation, read-only telemetry.');
   dom.window.close();
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

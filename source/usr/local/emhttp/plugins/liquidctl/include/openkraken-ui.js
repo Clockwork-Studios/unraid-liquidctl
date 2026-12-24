@@ -16,6 +16,25 @@
       q('#okRgbApply').disabled=busy||!enabled||running||!rgbInfo;
       q('#okRgbOff').disabled=busy||!enabled||running||!rgbInfo;
       if(!enabled)rgbInfo=null;
+      drawRgbPreview();
+    }
+    function drawRgbPreview(){
+      const box=q('#okRgbPreview');if(!box)return;
+      box.replaceChildren();
+      if(!rgbInfo)return;
+      const color=q('#okRgbColor').value.slice(1),scale=Number(q('#okRgbBrightness').value)/100;
+      const rgb=[0,2,4].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*scale));
+      for(let i=0;i<rgbInfo.led_count;i+=8){
+        const ring=document.createElement('div');ring.className='lc-fan-ring';
+        ring.setAttribute('aria-label','Fan '+(i/8+1)+' illustrative colour');
+        for(let j=0;j<Math.min(8,rgbInfo.led_count-i);j++){
+          const dot=document.createElement('span');
+          const angle=j*Math.PI/4-Math.PI/2;
+          dot.style.left=(50+36*Math.cos(angle))+'%';dot.style.top=(50+36*Math.sin(angle))+'%';
+          dot.style.backgroundColor='rgb('+rgb.join(',')+')';ring.append(dot);
+        }
+        box.append(ring);
+      }
     }
     function request(action,data={}){
       const payload={action,...data};
@@ -78,7 +97,8 @@
     q('#okStart').addEventListener('click',()=>{if(window.confirm('Start live LCD updates? OpenKraken will initialize the cooler and take exclusive device control until stopped.'))perform('start',detail());});
     q('#okStop').addEventListener('click',()=>perform('stop'));
     q('#okRgbDetect').addEventListener('click',()=>perform('rgb-info'));
-    q('#okRgbBrightness').addEventListener('input',()=>{q('#okRgbBrightnessValue').textContent=q('#okRgbBrightness').value+'%';});
+    q('#okRgbBrightness').addEventListener('input',()=>{q('#okRgbBrightnessValue').textContent=q('#okRgbBrightness').value+'%';drawRgbPreview();});
+    q('#okRgbColor').addEventListener('input',drawRgbPreview);
     const rgb=()=>({color:q('#okRgbColor').value.slice(1),brightness:q('#okRgbBrightness').value});
     q('#okRgbApply').addEventListener('click',()=>perform('rgb-fixed',rgb()));
     q('#okRgbOff').addEventListener('click',()=>{q('#okRgbBrightness').value='0';q('#okRgbBrightnessValue').textContent='0%';perform('rgb-fixed',rgb());});
