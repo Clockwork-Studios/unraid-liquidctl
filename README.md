@@ -48,7 +48,7 @@ Open `/Settings/liquidctl` in the Unraid web interface.
 After publishing the `2026.12.24.1` release, install this URL from **Plugins > Install Plugin**:
 
 ```text
-https://github.com/SkippyTheLost/unraid-liquidctl/releases/latest/download/liquidctl.plg
+https://github.com/Clockwork-Studios/unraid-liquidctl/releases/latest/download/liquidctl.plg
 ```
 
 Creating the matching `2026.12.24.1` Git tag runs the build and publishes both required release assets automatically.

@@ -4,11 +4,11 @@
 <!ENTITY author     "sk1pp">
 <!ENTITY version    "2026.12.24.1">
 <!ENTITY launch     "Settings/&name;">
-<!ENTITY pluginURL  "https://github.com/SkippyTheLost/unraid-liquidctl/releases/latest/download/&name;.plg">
+<!ENTITY pluginURL  "https://github.com/Clockwork-Studios/unraid-liquidctl/releases/latest/download/&name;.plg">
 <!ENTITY bundle     "&name;-&version;.tgz">
 ]>
 
-<PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" support="https://github.com/SkippyTheLost/unraid-liquidctl/issues">
+<PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" support="https://github.com/Clockwork-Studios/unraid-liquidctl/issues">
 
 <CHANGES>
 ### 2026.12.24.1
@@ -44,7 +44,7 @@
 </CHANGES>
 
 <FILE Name="/boot/config/plugins/&name;/&bundle;">
-<URL>"https://github.com/SkippyTheLost/unraid-liquidctl/releases/download/&version;/&bundle;"</URL>
+<URL>"https://github.com/Clockwork-Studios/unraid-liquidctl/releases/download/&version;/&bundle;"</URL>
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/liquidctl.cfg">
