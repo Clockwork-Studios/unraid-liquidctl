@@ -1,16 +1,19 @@
 <?xml version='1.0' standalone='yes'?>
 <!DOCTYPE PLUGIN [
 <!ENTITY name       "liquidctl">
-<!ENTITY author     "sk1pp">
-<!ENTITY version    "2026.12.24.4">
+<!ENTITY author     "Clockwork Studios">
+<!ENTITY version    "2026.12.24.5">
 <!ENTITY launch     "Settings/&name;">
 <!ENTITY pluginURL  "https://github.com/Clockwork-Studios/unraid-liquidctl/releases/latest/download/&name;.plg">
 <!ENTITY bundle     "&name;-&version;.tgz">
 ]>
 
-<PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" support="https://github.com/Clockwork-Studios/unraid-liquidctl/issues">
+<PLUGIN name="&name;" Title="Liquidctl Companion" icon="liquidctl.png" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" support="https://github.com/Clockwork-Studios/unraid-liquidctl/issues">
 
 <CHANGES>
+### 2026.12.24.5
+- Rebrand as Liquidctl Companion by Clockwork Studios, with an About section and upstream project credits.
+
 ### 2026.12.24.4
 - OpenKraken-inspired ordered horizontal startup cards, draggable cooling curves and profiles.
 - Presets for general speed, native RGB, LCD media/modes, initialization, diagnostics and command options.
@@ -58,7 +61,7 @@
 </CHANGES>
 
 <FILE Name="/boot/config/plugins/&name;/&bundle;">
-<URL>"https://github.com/Clockwork-Studios/unraid-liquidctl/releases/download/&version;/&bundle;"</URL>
+<URL>https://github.com/Clockwork-Studios/unraid-liquidctl/releases/download/&version;/&bundle;</URL>
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/liquidctl.cfg">
